@@ -92,6 +92,49 @@ whose value is the app dashboard rather than a scheduled visit, that lands in
 3.1.1 and Apple will require IAP and take its cut. This is the scenario to
 design around now, before it exists.
 
+### Does an annual membership change the answer?
+
+**No.** This came up as a live product idea — a $99/year membership, in the
+shape of [Lowe's HomeCare+](https://corporate.lowes.com/newsroom/press-releases/lowes-launches-associate-powered-home-maintenance-subscription-called-homecare-nationwide-03-17-26)
+(launched March 2026: $99/yr, two in-home visits, up to seven maintenance
+services each, plus 5% off parts and loyalty status). Worth being precise,
+because recurring billing is where people assume Apple's cut kicks in.
+
+Recurring billing is not what Apple looks at. 3.1.3(e) turns on **where the
+value is consumed**, not how often we bill. Nothing in it distinguishes
+one-time from recurring.
+
+The rule that gets mistaken for the opposite is **3.1.2(a)**, which governs
+auto-renewable subscriptions sold *through* In-App Purchase. Every example
+Apple gives is digital:
+
+> new game levels; episodic content; multiplayer support; apps that offer
+> consistent, substantive updates; access to large collections of, or
+> continually updated, media content; software as a service ("SAAS"); and
+> cloud support.
+
+That's a scoping rule for digital subscriptions, not a mandate that every
+subscription use IAP. A membership that buys two in-home visits is a service
+subscription — the same shape as AAA, Costco, a pest control plan, or a lawn
+care plan. None of them pay Apple a commission.
+
+**Where it would break.** Not the visits — the *other* parts of the bundle. If
+the headline benefit drifts to something app-based (a premium HomeHub
+dashboard, a report vault, unlimited digital reports), that portion is a
+digital feature unlocked by a purchase and 3.1.1 pulls it into IAP. Note that
+Lowe's bundles 5% off parts and loyalty status: real-world benefits, not in-app
+content. Ours needs to stay on that side of the line.
+
+**The test to apply before we price it:** if we deleted the app entirely, would
+the member still get most of what they paid for? If yes, it's a service
+subscription at 0%. If no, it's a digital subscription at 15–30%.
+
+One footnote: the preamble to 3.1.3 says apps using other purchase methods
+"cannot, within the app, encourage users to use a purchasing method other than
+in-app purchase, **except for apps on the United States storefront**." We're
+US-only across six states, so this doesn't constrain us — but it would matter
+if we ever launched outside the US.
+
 ### The one thing we cannot do
 
 This part matters, because it's the natural next idea and it's specifically
