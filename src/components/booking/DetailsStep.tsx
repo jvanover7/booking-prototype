@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback, useRef } from "react";
+import { apiUrl } from "@/lib/api-base";
 import { useBookingStore } from "@/store/booking";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -59,7 +60,7 @@ export function DetailsStep() {
     }
     setAgentSearching(true);
     try {
-      const res = await fetch(`/api/isn/agents?search=${encodeURIComponent(query)}`);
+      const res = await fetch(apiUrl(`/api/isn/agents?search=${encodeURIComponent(query)}`));
       const data = await res.json();
       if (Array.isArray(data)) {
         setAgentResults(data.map((a: { id: string; name: string; email: string; phone: string; agency: string }) => ({
@@ -127,7 +128,7 @@ export function DetailsStep() {
     if (!street || !city) return;
     setSqftLoading(true);
     try {
-      const res = await fetch(`/api/property?address=${encodeURIComponent(full)}`);
+      const res = await fetch(apiUrl(`/api/property?address=${encodeURIComponent(full)}`));
       if (res.ok) {
         const data = await res.json();
         if (data.sqft) {

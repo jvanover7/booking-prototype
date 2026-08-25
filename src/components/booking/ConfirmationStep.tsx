@@ -1,6 +1,8 @@
 "use client";
 
 import { useBookingStore } from "@/store/booking";
+import { apiUrl } from "@/lib/api-base";
+import { canShare, haptic, isNative, openExternal, shareText } from "@/lib/native";
 import { services } from "@/data/services";
 import { homePackages, ncPackages } from "@/data/packages";
 import { getAgentBySlug } from "@/data/agents";
@@ -19,6 +21,7 @@ import {
   UserCheck,
   Calendar,
   CalendarPlus,
+  Share2,
   Mail,
   Download,
   Loader2,
@@ -116,7 +119,7 @@ export function ConfirmationStep() {
     setSubmission({ submitting: true, submitError: null });
 
     try {
-      const res = await fetch("/api/isn/order", {
+      const res = await fetch(apiUrl("/api/isn/order"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -149,6 +152,7 @@ export function ConfirmationStep() {
       });
       setSubmitted(true);
       setBookingSubmitted(true);
+      void haptic("success");
     } catch {
       setSubmission({
         submitting: false,
@@ -289,18 +293,47 @@ export function ConfirmationStep() {
               href={buildGoogleCalendarUrl(calTitle, selectedSlot.start, selectedSlot.end, loc, calDesc)}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={(e) => {
+                // Keep the customer inside the app: open the calendar hand-off
+                // in an in-app Safari view instead of switching apps.
+                if (isNative()) {
+                  e.preventDefault();
+                  void openExternal(
+                    buildGoogleCalendarUrl(calTitle, selectedSlot.start, selectedSlot.end, loc, calDesc)
+                  );
+                }
+              }}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gw-green text-white text-sm font-semibold font-heading shadow-lg shadow-gw-green/25 hover:bg-gw-green-light transition-colors"
             >
               <CalendarPlus className="w-4 h-4" />
               Add to Google Calendar
             </a>
-            <button
-              onClick={() => downloadICS(buildICSFile(calTitle, selectedSlot.start, selectedSlot.end, loc, calDesc), "greenworks-inspection.ics")}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-gray-200 text-gray-700 text-sm font-semibold font-heading hover:border-gw-green hover:text-gw-green transition-colors cursor-pointer"
-            >
-              <Download className="w-4 h-4" />
-              Apple / Outlook (.ics)
-            </button>
+
+            {/* The .ics download relies on a blob download, which the iOS
+                WebView cannot save. Native gets the share sheet instead. */}
+            {isNative() || canShare() ? (
+              <button
+                onClick={async () => {
+                  void haptic("light");
+                  await shareText({
+                    title: calTitle,
+                    text: `${calTitle}\n${formatTime(selectedSlot.start)} - ${formatTime(selectedSlot.end)}\n${loc}\n\n${calDesc}`,
+                  });
+                }}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-gray-200 text-gray-700 text-sm font-semibold font-heading hover:border-gw-green hover:text-gw-green transition-colors cursor-pointer"
+              >
+                <Share2 className="w-4 h-4" />
+                Share appointment
+              </button>
+            ) : (
+              <button
+                onClick={() => downloadICS(buildICSFile(calTitle, selectedSlot.start, selectedSlot.end, loc, calDesc), "greenworks-inspection.ics")}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-gray-200 text-gray-700 text-sm font-semibold font-heading hover:border-gw-green hover:text-gw-green transition-colors cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+                Apple / Outlook (.ics)
+              </button>
+            )}
           </motion.div>
         )}
 

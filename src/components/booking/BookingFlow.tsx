@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { haptic } from "@/lib/native";
 import { useBookingStore } from "@/store/booking";
 import { StepIndicator } from "./StepIndicator";
 import { AgentBanner } from "./AgentBanner";
@@ -38,6 +39,8 @@ export function BookingFlow() {
     if (currentStep !== prevStepRef.current) {
       const wasStep1 = prevStepRef.current === 1;
       prevStepRef.current = currentStep;
+      // Native-only tactile confirmation that the step advanced.
+      void haptic("light");
       const delay = wasStep1 ? 450 : 50;
       setTimeout(() => {
         window.scrollTo({ top: 0, behavior: "smooth" });

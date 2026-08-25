@@ -8,6 +8,7 @@ import { TrustBar } from "@/components/social/TrustBar";
 import { StatsStrip } from "@/components/social/StatsStrip";
 import { BookingFlow } from "@/components/booking/BookingFlow";
 import { CallbackForm } from "@/components/booking/CallbackForm";
+import { NativeShell } from "@/components/native/NativeShell";
 import { useBookingStore } from "@/store/booking";
 import { Shield, Star, Award } from "lucide-react";
 
@@ -52,6 +53,7 @@ export default function Home() {
 
   return (
     <>
+      <NativeShell />
       <Suspense>
         <SchedulerCapture />
       </Suspense>

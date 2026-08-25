@@ -241,6 +241,49 @@ Coverage: ISN order type mapping, order note generation, address formatting, web
 
 ---
 
+## iOS App
+
+The same codebase ships to the App Store as a native iOS app via Capacitor.
+
+```bash
+# Build the static UI bundle the app ships with
+NEXT_PUBLIC_API_BASE_URL=https://greenworks.genesisflowlabs.com \
+NEXT_PUBLIC_GOOGLE_MAPS_KEY=<maps key> \
+  npm run build:mobile
+
+npx cap sync ios
+npx cap open ios          # requires macOS + Xcode
+```
+
+**How it fits together.** `build:mobile` static-exports the UI into `out/` and
+Capacitor bundles that into the app. The server-only ISN proxy routes are
+stripped from that export — the packaged app calls them on the hosted origin
+over HTTPS instead, so ISN credentials never ship in the binary. The build
+fails if any server secret name is found in the bundle.
+
+The normal `npm run build` production path is untouched by any of this.
+
+**Native capabilities** (all no-op cleanly on the web):
+
+| Capability | Where |
+|---|---|
+| Location-based address prefill | `AddressStep` → `/api/geocode` |
+| Haptic step feedback | `BookingFlow` |
+| iOS share sheet | `ConfirmationStep` |
+| In-app Safari for calendar hand-off | `ConfirmationStep` |
+| Push registration | `NativeShell` → `/api/push/register` |
+
+All of it routes through `src/lib/native.ts`, which checks for the native
+platform before touching a plugin.
+
+Submission docs live in [`app-store/`](app-store/):
+
+- [`SUBMISSION-RUNBOOK.md`](app-store/SUBMISSION-RUNBOOK.md) — step-by-step to launch
+- [`METADATA.md`](app-store/METADATA.md) — App Store Connect copy
+- [`PAYMENTS-AND-COMMISSION.md`](app-store/PAYMENTS-AND-COMMISSION.md) — what Apple does and doesn't take a cut of
+
+---
+
 ## Credits
 
 Built by **Jordan Vanover** and [Genesis Flow Labs](https://genesisflowlabs.com).

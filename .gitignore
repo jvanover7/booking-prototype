@@ -11,3 +11,8 @@ PICKUP.md
 JOURNEY-*.md
 ISN-API-RESEARCH.md
 docs/
+
+# Mobile build staging (static export + synced Capacitor assets)
+.mobile-build/
+ios/App/App/public/
+ios/App/Pods/

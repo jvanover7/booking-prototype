@@ -1,12 +1,22 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { apiUrl } from "@/lib/api-base";
+import { getCurrentPosition, haptic, isNative } from "@/lib/native";
 import { useBookingStore } from "@/store/booking";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { validateZip } from "@/data/service-areas";
 import { serviceAreas } from "@/data/service-areas";
-import { ArrowRight, ArrowLeft, MapPin, CheckCircle2, XCircle } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowLeft,
+  MapPin,
+  CheckCircle2,
+  XCircle,
+  LocateFixed,
+  Loader2,
+} from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { useGooglePlaces } from "@/hooks/useGooglePlaces";
@@ -14,6 +24,61 @@ import { useGooglePlaces } from "@/hooks/useGooglePlaces";
 export function AddressStep() {
   const { address, setAddress, isValidZip, setZipValid, nextStep, prevStep } =
     useBookingStore();
+
+  // "Use my current location" is native-only: it needs the iOS location
+  // permission, and browsers already have the address bar / autofill.
+  const [locating, setLocating] = useState(false);
+  const [locateError, setLocateError] = useState<string | null>(null);
+  const showLocateButton = isNative();
+
+  const useCurrentLocation = async () => {
+    setLocating(true);
+    setLocateError(null);
+
+    const outcome = await getCurrentPosition();
+
+    if (outcome.status === "denied") {
+      setLocating(false);
+      setLocateError(
+        "Location access is off. Turn it on in Settings, or type the address below."
+      );
+      void haptic("warning");
+      return;
+    }
+    if (outcome.status !== "ok") {
+      setLocating(false);
+      setLocateError("Couldn't get your location. Please type the address below.");
+      void haptic("warning");
+      return;
+    }
+
+    try {
+      const { latitude, longitude } = outcome.coords;
+      const res = await fetch(
+        apiUrl(`/api/geocode?lat=${latitude}&lng=${longitude}`)
+      );
+      if (!res.ok) throw new Error(`geocode ${res.status}`);
+      const place = await res.json();
+
+      if (!place.street && !place.zip) {
+        setLocateError("We couldn't match that to an address. Please enter it below.");
+        void haptic("warning");
+      } else {
+        setAddress({
+          street: place.street || "",
+          city: place.city || "",
+          state: place.state || "",
+          zip: place.zip || "",
+        });
+        void haptic("success");
+      }
+    } catch {
+      setLocateError("Couldn't look up that location. Please type the address below.");
+      void haptic("warning");
+    } finally {
+      setLocating(false);
+    }
+  };
 
   const { suggestions, isOpen, search, select, close, containerRef } = useGooglePlaces(
     (result) => {
@@ -57,6 +122,34 @@ export function AddressStep() {
       </div>
 
       <div className="space-y-4 bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100">
+        {showLocateButton && (
+          <div>
+            <button
+              type="button"
+              onClick={useCurrentLocation}
+              disabled={locating}
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-gw-green/30 bg-gw-green/5 text-gw-green font-semibold transition-colors hover:bg-gw-green/10 disabled:opacity-60"
+            >
+              {locating ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <LocateFixed className="w-5 h-5" />
+              )}
+              {locating ? "Finding your address..." : "Use my current location"}
+            </button>
+            {locateError && (
+              <p className="text-xs text-orange-600 mt-2 text-center">
+                {locateError}
+              </p>
+            )}
+            <div className="flex items-center gap-3 mt-4">
+              <div className="h-px flex-1 bg-gray-200" />
+              <span className="text-xs text-gray-400 font-medium">or enter it</span>
+              <div className="h-px flex-1 bg-gray-200" />
+            </div>
+          </div>
+        )}
+
         <div ref={containerRef} className="relative">
           <Input
             label="Street Address"
