@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { apiUrl } from "@/lib/api-base";
 import { useBookingStore } from "@/store/booking";
 import { Button } from "@/components/ui/Button";
 import {
@@ -86,7 +87,7 @@ export function SchedulerStep() {
       const start = `${year}-${String(month + 1).padStart(2, "0")}-${String(startDay).padStart(2, "0")}`;
       const lastDay = new Date(year, month + 1, 0).getDate();
       const end = `${year}-${String(month + 1).padStart(2, "0")}-${lastDay}`;
-      const res = await fetch(`/api/isn/availability?start=${start}&end=${end}`);
+      const res = await fetch(apiUrl(`/api/isn/availability?start=${start}&end=${end}`));
       if (!res.ok) throw new Error("Failed to load availability");
       const data: AvailabilityData = await res.json();
       // Filter to user's market
